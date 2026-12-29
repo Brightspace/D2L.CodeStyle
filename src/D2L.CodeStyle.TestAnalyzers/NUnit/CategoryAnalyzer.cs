@@ -99,7 +99,9 @@ namespace D2L.CodeStyle.TestAnalyzers.NUnit {
 			}
 
 			ImmutableSortedSet<string> categories = GatherTestMethodCategories( types, method );
-			if( !categories.Overlaps( RequiredCategories ) ) {
+			// A concrete fixture can supply the category for tests inherited from an abstract base.
+			bool isAbstractFixture = method.ContainingType is { TypeKind: TypeKind.Class, IsAbstract: true };
+			if( !isAbstractFixture && !categories.Overlaps( RequiredCategories ) ) {
 				context.ReportDiagnostic( Diagnostic.Create(
 					Diagnostics.NUnitCategory,
 					syntax.Identifier.GetLocation(),

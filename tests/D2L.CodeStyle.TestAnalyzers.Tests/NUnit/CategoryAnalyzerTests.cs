@@ -178,6 +178,40 @@ namespace TestNamespace {
         }
 
         [Test]
+        public void Uncategorized_AbstractFixture_NoDiagnostic() {
+            const string test = PREAMBLE + @"
+namespace TestNamespace {
+	abstract class TestBase {
+		[NUnit.Framework.Test]
+		public void TestMethod() {}
+	}
+
+	[NUnit.Framework.Category( ""Unit"" )]
+	class TestClass : TestBase {}
+}";
+            VerifyCSharpDiagnostic( test );
+        }
+
+        [Test]
+        public void Uncategorized_ConcreteFixtureWithoutTestFixtureAttribute_Diagnostic() {
+            const string test = @"
+namespace TestNamespace {
+	class TestClass {
+		[NUnit.Framework.Test]
+		public void TestMethod() {}
+	}
+}";
+            AssertSingleDiagnostic(
+                diag: Diagnostics.NUnitCategory,
+                otherFile: PREAMBLE,
+                file: test,
+                line: 5,
+                column: 15,
+                BuildWrongCategoriesMessage()
+            );
+        }
+
+        [Test]
         public void ProhibitedAssemblyCategory_Diagnostic() {
             const string test = @"
 [assembly: NUnit.Framework.Category( ""Isolated"" )]
